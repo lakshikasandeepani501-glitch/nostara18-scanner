@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NOSTARA '18 QR Scanner</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #0b1d3a;
+      color: white;
+      padding: 20px;
+    }
+    h2 { color: #f5d58a; }
+    #reader {
+      background: white;
+      padding: 10px;
+      border-radius: 12px;
+      max-width: 400px;
+      margin: auto;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 15px;
+      background: white;
+      color: #0b1d3a;
+      border-radius: 10px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+    button {
+      padding: 12px 20px;
+      margin: 10px;
+      border: 0;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h2>NOSTARA '18</h2>
+  <p>QR Digital Ticket Scanner</p>
+
+  <div id="reader"></div>
+  <div id="result">Scan a QR Ticket</div>
+  <button onclick="startScanner()">Scan Again</button>
+
+  <script>
+    let scanner;
+
+    function startScanner() {
+      if (scanner) {
+        scanner.clear().catch(() => {});
+      }
+
+      scanner = new Html5Qrcode("reader");
+
+      scanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: 250 },
+        (decodedText) => {
+          document.getElementById("result").innerText =
+            "Ticket ID: " + decodedText;
+          scanner.pause(true);
+        },
+        () => {}
+      ).catch((error) => {
+        document.getElementById("result").innerText =
+          "Camera Error: " + error;
+      });
+    }
+
+    startScanner();
+  </script>
+</body>
+</html>
