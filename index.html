@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -42,87 +41,117 @@
       background: #f5d58a;
       color: #0b1d3a;
     }
-    #qr-image {
-      display: none;
-    }
+    #qr-image { display: none; }
   </style>
 </head>
 <body>
 
-  <h2>NOSTARA '18</h2>
-  <p>QR Digital Ticket Scanner</p>
+<h2>NOSTARA '18</h2>
+<p>QR Digital Ticket Scanner</p>
 
-  <div id="reader"></div>
+<div id="reader"></div>
+<div id="result">Ready to Scan</div>
 
-  <div id="result">Scan a QR Ticket</div>
+<button onclick="startScanner()">Scan Again</button>
+<br>
 
-  <button onclick="startScanner()">Scan Again</button>
+<label class="upload-btn" for="qr-image">
+  Upload QR Image
+</label>
+<input type="file" id="qr-image" accept="image/*"
+       onchange="scanImage(this)">
 
-  <br>
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbz5BoCeZzl9UyBKiE7LzAhFBi24AKuDLHfRqRIttnulZD5yj24UAm30Yyo2Nb8OSpIY/exec";
 
-  <label class="upload-btn" for="qr-image">
-    Upload QR Image
-  </label>
+let scanner;
+let scannerToken = prompt("Enter Scanner Token:");
+let busy = false;
 
-  <input
-    type="file"
-    id="qr-image"
-    accept="image/*"
-    onchange="scanImage(this)"
-  >
+function show(message) {
+  document.getElementById("result").innerText = message;
+}
 
-  <script>
-    let scanner;
+function verifyTicket(ticketId) {
+  if (busy) return;
+  busy = true;
+  show("Checking payment...");
 
-    function startScanner() {
-      if (scanner) {
-        scanner.clear().catch(() => {});
-      }
+  const callback = "nostaraCallback";
 
-      scanner = new Html5Qrcode("reader");
+  window[callback] = function(data) {
+    show(
+      "Result: " + data.result +
+      "\nTicket: " + (data.ticketId || ticketId) +
+      "\nName: " + (data.name || "") +
+      "\nPaid: Rs. " + (data.paid || 0) +
+      "\nDue: Rs. " + (data.due || 0) +
+      (data.message ? "\n" + data.message : "")
+    );
 
-      scanner.start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: 250 },
-        (decodedText) => {
-          document.getElementById("result").innerText =
-            "Ticket ID: " + decodedText;
+    busy = false;
+  };
 
-          scanner.pause(true);
-        },
-        () => {}
-      ).catch((error) => {
-        document.getElementById("result").innerText =
-          "Camera Error: " + error;
-      });
-    }
+  const script = document.createElement("script");
+  const params = new URLSearchParams({
+    action: "scan",
+    ticketId: ticketId,
+    token: scannerToken || "",
+    callback: callback
+  });
 
-    function scanImage(input) {
-      const file = input.files[0];
+  script.src = API_URL + "?" + params.toString();
 
-      if (!file) return;
+  script.onerror = function() {
+    show("Connection error. Please try again.");
+    busy = false;
+    script.remove();
+  };
 
-      document.getElementById("result").innerText =
-        "Reading QR Image...";
+  script.onload = function() {
+    script.remove();
+  };
 
-      const imageScanner = new Html5Qrcode("reader");
+  document.body.appendChild(script);
+}
 
-      imageScanner.scanFile(file, true)
-        .then((decodedText) => {
-          document.getElementById("result").innerText =
-            "Ticket ID: " + decodedText;
-        })
-        .catch((error) => {
-          document.getElementById("result").innerText =
-            "QR not found in image. Try another image.";
-        })
-        .finally(() => {
-          input.value = "";
-        });
-    }
+function startScanner() {
+  if (scanner) {
+    scanner.clear().catch(() => {});
+  }
 
-    startScanner();
-  </script>
+  scanner = new Html5Qrcode("reader");
+
+  scanner.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: 250 },
+    (decodedText) => {
+      scanner.pause(true);
+      verifyTicket(decodedText);
+    },
+    () => {}
+  ).catch(error => show("Camera Error: " + error));
+}
+
+function scanImage(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  const imageScanner = new Html5Qrcode("reader");
+  show("Reading QR Image...");
+
+  imageScanner.scanFile(file, true)
+    .then(decodedText => verifyTicket(decodedText))
+    .catch(() => show("QR not found in image."))
+    .finally(() => input.value = "");
+}
+
+if (!scannerToken) {
+  show("Scanner Token required. Reload the page.");
+} else {
+  startScanner();
+}
+</script>
 
 </body>
 </html>
