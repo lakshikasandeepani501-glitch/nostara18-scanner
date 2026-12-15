@@ -1,98 +1,204 @@
+
 <!DOCTYPE html>
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NOSTARA '18 QR Scanner</title>
   <script src="https://unpkg.com/html5-qrcode"></script>
+
   <style>
+    * { box-sizing: border-box; }
+
     body {
-      font-family: Arial;
+      font-family: Arial, sans-serif;
       text-align: center;
       background: #0b1d3a;
       color: white;
       padding: 20px;
+      margin: 0;
     }
-    h2 { color: #f5d58a; }
+
+    h1 {
+      color: #f5d58a;
+      margin-bottom: 5px;
+      font-size: 30px;
+    }
+
+    .subtitle {
+      color: #ddd;
+      margin-bottom: 25px;
+    }
+
     #reader {
       background: white;
       padding: 10px;
-      border-radius: 12px;
+      border-radius: 15px;
       max-width: 400px;
       margin: auto;
+      overflow: hidden;
     }
+
     #result {
-      margin-top: 20px;
-      padding: 15px;
       background: white;
       color: #0b1d3a;
-      border-radius: 10px;
-      font-size: 18px;
+      border-radius: 15px;
+      padding: 20px;
+      margin: 22px auto;
+      max-width: 400px;
+      text-align: left;
+      min-height: 100px;
+    }
+
+    #status {
+      text-align: center;
+      font-size: 25px;
       font-weight: bold;
+      margin-bottom: 18px;
       overflow-wrap: anywhere;
     }
+
+    .approved { color: #138a45; }
+    .due { color: #d62828; }
+    .used { color: #e28b00; }
+    .error { color: #d62828; }
+    .waiting { color: #0b1d3a; }
+
+    .detail {
+      border-top: 1px solid #ddd;
+      padding: 10px 0;
+      font-size: 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .detail strong {
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
     button, .upload-btn {
       display: inline-block;
-      padding: 12px 20px;
-      margin: 10px;
-      border: 0;
-      border-radius: 8px;
+      padding: 13px 22px;
+      margin: 8px;
+      border: none;
+      border-radius: 9px;
       font-size: 16px;
+      font-weight: bold;
       cursor: pointer;
       background: #f5d58a;
       color: #0b1d3a;
     }
+
     #qr-image { display: none; }
+
+    .footer {
+      color: #bbb;
+      font-size: 12px;
+      margin-top: 25px;
+    }
   </style>
 </head>
+
 <body>
 
-<h2>NOSTARA '18</h2>
-<p>QR Digital Ticket Scanner</p>
+  <h1>NOSTARA '18</h1>
+  <p class="subtitle">QR DIGITAL TICKET SCANNER</p>
 
-<div id="reader"></div>
-<div id="result">Ready to Scan</div>
+  <div id="reader"></div>
 
-<button onclick="startScanner()">Scan Again</button>
-<br>
+  <div id="result">
+    <div id="status" class="waiting">READY TO SCAN</div>
+    <div id="details">Please scan a ticket QR code.</div>
+  </div>
 
-<label class="upload-btn" for="qr-image">
-  Upload QR Image
-</label>
-<input type="file" id="qr-image" accept="image/*"
-       onchange="scanImage(this)">
+  <button onclick="startScanner()">SCAN AGAIN</button>
+
+  <br>
+
+  <label class="upload-btn" for="qr-image">
+    UPLOAD QR IMAGE
+  </label>
+
+  <input type="file" id="qr-image"
+         accept="image/*" onchange="scanImage(this)">
+
+  <p class="footer">NOSTARA '18 | ENTRY MANAGEMENT SYSTEM</p>
 
 <script>
+
 const API_URL = "https://script.google.com/macros/s/AKfycbz5BoCeZzl9UyBKiE7LzAhFBi24AKuDLHfRqRIttnulZD5yj24UAm30Yyo2Nb8OSpIY/exec";
 
 let scanner;
 let scannerToken = prompt("Enter Scanner Token:");
 let busy = false;
 
-function show(message) {
-  document.getElementById("result").innerText = message;
+function showResult(status, message, details = "") {
+  document.getElementById("status").className = status;
+  document.getElementById("status").innerText = message;
+  document.getElementById("details").innerHTML = details;
+}
+
+function money(value) {
+  return "Rs. " + Number(value || 0).toLocaleString("en-US");
 }
 
 function verifyTicket(ticketId) {
   if (busy) return;
+
   busy = true;
-  show("Checking payment...");
+
+  showResult("waiting", "CHECKING...", "Verifying ticket and payment.");
 
   const callback = "nostaraCallback";
 
   window[callback] = function(data) {
-    show(
-      "Result: " + data.result +
-      "\nTicket: " + (data.ticketId || ticketId) +
-      "\nName: " + (data.name || "") +
-      "\nPaid: Rs. " + (data.paid || 0) +
-      "\nDue: Rs. " + (data.due || 0) +
-      (data.message ? "\n" + data.message : "")
-    );
+
+    let status = data.result || "ERROR";
+    let title = status;
+    let color = "error";
+
+    if (status === "APPROVED") {
+      title = "✓ APPROVED";
+      color = "approved";
+    } else if (status === "PAYMENT_DUE") {
+      title = "⚠ PAYMENT DUE";
+      color = "due";
+    } else if (status === "ALREADY_USED") {
+      title = "⚠ ALREADY USED";
+      color = "used";
+    } else if (status === "ERROR") {
+      title = "✕ ERROR";
+      color = "error";
+    }
+
+    let details = `
+      <div class="detail">
+        <span>Ticket ID</span>
+        <strong>${data.ticketId || ticketId}</strong>
+      </div>
+      <div class="detail">
+        <span>Name</span>
+        <strong>${data.name || "-"}</strong>
+      </div>
+      <div class="detail">
+        <span>Paid Amount</span>
+        <strong>${money(data.paid)}</strong>
+      </div>
+      <div class="detail">
+        <span>Due Amount</span>
+        <strong>${money(data.due)}</strong>
+      </div>
+      ${data.message ? `<p>${data.message}</p>` : ""}
+    `;
+
+    showResult(color, title, details);
 
     busy = false;
   };
 
   const script = document.createElement("script");
+
   const params = new URLSearchParams({
     action: "scan",
     ticketId: ticketId,
@@ -103,7 +209,8 @@ function verifyTicket(ticketId) {
   script.src = API_URL + "?" + params.toString();
 
   script.onerror = function() {
-    show("Connection error. Please try again.");
+    showResult("error", "CONNECTION ERROR",
+      "Please check internet and try again.");
     busy = false;
     script.remove();
   };
@@ -116,41 +223,64 @@ function verifyTicket(ticketId) {
 }
 
 function startScanner() {
+
+  if (busy) return;
+
   if (scanner) {
     scanner.clear().catch(() => {});
   }
+
+  showResult("waiting", "READY TO SCAN",
+    "Place the QR code inside the scanner.");
 
   scanner = new Html5Qrcode("reader");
 
   scanner.start(
     { facingMode: "environment" },
     { fps: 10, qrbox: 250 },
+
     (decodedText) => {
       scanner.pause(true);
       verifyTicket(decodedText);
     },
+
     () => {}
-  ).catch(error => show("Camera Error: " + error));
+
+  ).catch(error => {
+    showResult("error", "CAMERA ERROR", String(error));
+  });
 }
 
 function scanImage(input) {
   const file = input.files[0];
-  if (!file) return;
+
+  if (!file || busy) return;
 
   const imageScanner = new Html5Qrcode("reader");
-  show("Reading QR Image...");
+
+  showResult("waiting", "READING QR IMAGE...",
+    "Please wait.");
 
   imageScanner.scanFile(file, true)
-    .then(decodedText => verifyTicket(decodedText))
-    .catch(() => show("QR not found in image."))
-    .finally(() => input.value = "");
+    .then(decodedText => {
+      verifyTicket(decodedText);
+    })
+    .catch(() => {
+      showResult("error", "QR NOT FOUND",
+        "Please upload a clear QR image.");
+    })
+    .finally(() => {
+      input.value = "";
+    });
 }
 
 if (!scannerToken) {
-  show("Scanner Token required. Reload the page.");
+  showResult("error", "TOKEN REQUIRED",
+    "Reload the page and enter your scanner token.");
 } else {
   startScanner();
 }
+
 </script>
 
 </body>
