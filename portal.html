@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOSTARA '18 Organizer Portal</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #0b1d3a;
+  color: white;
+  text-align: center;
+}
+
+.container {
+  max-width: 480px;
+  margin: auto;
+}
+
+.header {
+  padding: 30px 15px;
+  border: 1px solid #c9a85c;
+  border-radius: 18px;
+  margin-bottom: 22px;
+}
+
+h1 {
+  color: #f5d58a;
+  font-size: 34px;
+  margin: 5px;
+}
+
+.subtitle {
+  color: #f5d58a;
+  letter-spacing: 3px;
+}
+
+.date {
+  margin-top: 20px;
+  line-height: 1.8;
+  color: #eee;
+}
+
+.card {
+  background: white;
+  color: #0b1d3a;
+  padding: 20px;
+  border-radius: 14px;
+  margin: 15px 0;
+  text-align: left;
+}
+
+.card h2 {
+  margin-top: 0;
+  color: #0b1d3a;
+}
+
+button, .scan-button {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 9px;
+  background: #f5d58a;
+  color: #0b1d3a;
+  font-size: 16px;
+  font-weight: bold;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+}
+
+.guide {
+  display: none;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.guide h3 {
+  color: #b18a38;
+}
+
+.footer {
+  color: #f5d58a;
+  margin-top: 30px;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+  <h1>NOSTARA '18</h1>
+  <div class="subtitle">ORGANIZER PORTAL</div>
+  <div class="date">
+    17 JANUARY 2027<br>
+    9.00 AM – 4.00 PM<br>
+    Sri Ramya Hotel<br>
+    Batugedara, Rathnapura
+  </div>
+</div>
+
+<div class="card">
+  <h2>📷 QR ENTRY SCANNER</h2>
+  <p>Scan and verify attendee tickets.</p>
+  <a class="scan-button" href="./">
+    OPEN QR SCANNER
+  </a>
+</div>
+
+<div class="card">
+  <h2>📖 ORGANIZER GUIDE</h2>
+  <button onclick="toggleGuide('guide')">
+    VIEW ORGANIZER GUIDE
+  </button>
+
+  <div id="guide" class="guide">
+    <h3>1. QR Ticket Scanning</h3>
+    <p>Open the scanner, enter the Scanner Token and allow camera access. Scan the attendee's QR ticket.</p>
+
+    <h3>2. Scanner Results</h3>
+    <p><b>APPROVED:</b> Payment complete. Allow entry.</p>
+    <p><b>PAYMENT DUE:</b> Collect the remaining amount. Ask Admin to record the payment, then scan again.</p>
+    <p><b>ALREADY USED:</b> Ticket has already been checked in. Do not allow another entry.</p>
+    <p><b>ERROR:</b> Refer the ticket to the Admin.</p>
+
+    <h3>3. Important Rules</h3>
+    <p>• One ticket allows one entry only.</p>
+    <p>• Never allow entry before payment is complete.</p>
+    <p>• Never share the Scanner Token with unauthorized people.</p>
+    <p>• Keep internet connected.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>✅ EVENT DAY INSTRUCTIONS</h2>
+  <button onclick="toggleGuide('event')">
+    VIEW EVENT INSTRUCTIONS
+  </button>
+
+  <div id="event" class="guide">
+    <h3>Before the Event</h3>
+    <p>• Check phone battery and internet.</p>
+    <p>• Open and test the scanner.</p>
+    <p>• Keep the scanner token ready.</p>
+
+    <h3>During Entry</h3>
+    <p>• Scan every attendee's QR ticket.</p>
+    <p>• Allow entry only after APPROVED.</p>
+    <p>• Refer payment issues to Admin.</p>
+
+    <h3>After the Event</h3>
+    <p>• Check attendance records.</p>
+    <p>• Inform Admin of any entry issues.</p>
+  </div>
+</div>
+
+<div class="footer">
+  NOSTARA '18<br>
+  ONE TICKET. ONE ENTRY.<br>
+  Let's Make Memories Together! ❤️
+</div>
+
+</div>
+
+<script>
+function toggleGuide(id) {
+  const section = document.getElementById(id);
+  section.style.display =
+    section.style.display === "block" ? "none" : "block";
+}
+</script>
+
+</body>
+</html>
