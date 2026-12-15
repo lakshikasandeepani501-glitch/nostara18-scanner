@@ -27,25 +27,49 @@
       background: white;
       color: #0b1d3a;
       border-radius: 10px;
-      font-size: 20px;
+      font-size: 18px;
       font-weight: bold;
+      overflow-wrap: anywhere;
     }
-    button {
+    button, .upload-btn {
+      display: inline-block;
       padding: 12px 20px;
       margin: 10px;
       border: 0;
       border-radius: 8px;
       font-size: 16px;
+      cursor: pointer;
+      background: #f5d58a;
+      color: #0b1d3a;
+    }
+    #qr-image {
+      display: none;
     }
   </style>
 </head>
 <body>
+
   <h2>NOSTARA '18</h2>
   <p>QR Digital Ticket Scanner</p>
 
   <div id="reader"></div>
+
   <div id="result">Scan a QR Ticket</div>
+
   <button onclick="startScanner()">Scan Again</button>
+
+  <br>
+
+  <label class="upload-btn" for="qr-image">
+    Upload QR Image
+  </label>
+
+  <input
+    type="file"
+    id="qr-image"
+    accept="image/*"
+    onchange="scanImage(this)"
+  >
 
   <script>
     let scanner;
@@ -63,6 +87,7 @@
         (decodedText) => {
           document.getElementById("result").innerText =
             "Ticket ID: " + decodedText;
+
           scanner.pause(true);
         },
         () => {}
@@ -72,7 +97,32 @@
       });
     }
 
+    function scanImage(input) {
+      const file = input.files[0];
+
+      if (!file) return;
+
+      document.getElementById("result").innerText =
+        "Reading QR Image...";
+
+      const imageScanner = new Html5Qrcode("reader");
+
+      imageScanner.scanFile(file, true)
+        .then((decodedText) => {
+          document.getElementById("result").innerText =
+            "Ticket ID: " + decodedText;
+        })
+        .catch((error) => {
+          document.getElementById("result").innerText =
+            "QR not found in image. Try another image.";
+        })
+        .finally(() => {
+          input.value = "";
+        });
+    }
+
     startScanner();
   </script>
+
 </body>
 </html>
